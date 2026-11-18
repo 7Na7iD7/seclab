@@ -19,6 +19,10 @@ npm run preview
 3. Framework Preset: Vite، Build Command: `npm run build`، Output Directory: `dist`.
 4. Deploy. مسیریابی مبتنی بر hash است و به rewrite نیاز ندارد؛ سربرگ‌های امنیتی و CSP در `vercel.json` تعریف شده‌اند.
 
+## تب آزمایشگاه (میز کارهای تخصصی)
+
+مسیر `#/lab` فهرست میز کارهاست و هر میز کار با شبیه‌ساز واقعی اجرا می‌شود. فاز ۱ آماده است: میز کار شبکهٔ دفاعی (درسنامهٔ ۹) با موتور `src/core/netsim.ts`. بقیه فاز به فاز اضافه می‌شوند و در `src/workbench/registry.ts` ثبت‌اند.
+
 ## معماری لایه‌ای
 
 | لایه | مسیر | نقش |

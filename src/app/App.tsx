@@ -7,6 +7,8 @@ import { useStore } from './store'
 const DeckPage = lazy(() => import('./DeckPage'))
 const GlossaryPage = lazy(() => import('./GlossaryPage'))
 const QuizPage = lazy(() => import('./QuizPage'))
+const LabIndex = lazy(() => import('./LabIndex'))
+const BenchPage = lazy(() => import('./BenchPage'))
 
 const Logo = () => (
   <svg viewBox="0 0 64 64" aria-hidden>
@@ -51,6 +53,9 @@ export default function App() {
     case 'glossary':
       page = <GlossaryPage q0={route.q} />
       break
+    case 'lab':
+      page = route.id ? <BenchPage key={route.id} id={route.id} /> : <LabIndex />
+      break
     case 'quiz':
       page = <QuizPage key={route.n} n0={route.n} />
       break
@@ -80,6 +85,9 @@ export default function App() {
             </a>
             <a href={href('/c/1/0')} className={route.name === 'chapter' ? 'on' : ''}>
               فصل‌ها
+            </a>
+            <a href={href('/lab')} className={route.name === 'lab' ? 'on' : ''}>
+              آزمایشگاه
             </a>
             <a href={href('/glossary')} className={route.name === 'glossary' ? 'on' : ''}>
               واژه‌نامه

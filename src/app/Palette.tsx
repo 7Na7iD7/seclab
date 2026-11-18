@@ -3,6 +3,7 @@ import { CHAPTERS } from '@/content'
 import { GLOSSARY } from '@/content/glossary'
 import { norm } from '@/lib/search'
 import { fa } from '@/lib/format'
+import { BENCHES } from '@/workbench/registry'
 import { go } from './router'
 import { useStore } from './store'
 
@@ -29,6 +30,8 @@ export default function Palette() {
       )
     }
     for (const g of GLOSSARY) out.push({ label: g.t, sub: 'واژه‌نامه', hay: norm(g.t + ' ' + g.full + ' ' + g.d), to: `/glossary/${encodeURIComponent(g.t)}` })
+    for (const b of BENCHES.filter((x) => x.load)) out.push({ label: b.title, sub: 'آزمایشگاه', hay: norm(b.title + ' ' + b.subtitle + ' ' + b.tags.join(' ')), to: `/lab/${b.id}` })
+    out.push({ label: 'آزمایشگاه‌ها', sub: 'صفحه', hay: 'آزمایشگاه lab workbench', to: '/lab' })
     out.push({ label: 'آزمون', sub: 'صفحه', hay: 'آزمون quiz', to: '/quiz' }, { label: 'خانه', sub: 'صفحه', hay: 'خانه home', to: '/' })
     return out
   }, [])
