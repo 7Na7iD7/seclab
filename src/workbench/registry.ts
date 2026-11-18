@@ -37,7 +37,8 @@ export const BENCHES: Bench[] = [
     subtitle: 'یک پرتال دانشگاه ساختگی را به‌عنوان مهاجم بررسی کن (SQLi، XSS، IDOR، CSRF)، سپس خودت وصله کن.',
     icon: '🕷️',
     phase: 2,
-    tags: ['SQLi', 'XSS', 'IDOR', 'CSRF']
+    tags: ['SQLi', 'XSS', 'IDOR', 'CSRF'],
+    load: () => import('./portal')
   },
   {
     id: 'crypto',

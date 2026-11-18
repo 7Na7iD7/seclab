@@ -5,6 +5,9 @@ import { Badge, Btn, Callout, Panel, Row, Seg, Toggle } from '@/ui'
 import '../bench.css'
 import '../../labs/kit/kit.css'
 import Board, { ICON } from './Board'
+import Board3D from './Board3D'
+import { alertTimes, buildStory, insights } from './story'
+import { sfx, unlock } from '../three/audio'
 import Inspector from './Inspector'
 import Report from './Report'
 
@@ -26,6 +29,17 @@ export default function NetworkBench() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const raf = useRef(0)
+  const [mode, setMode] = useState<'3d' | '2d'>('3d')
+  const [view, setView] = useState<'iso' | 'top' | 'side'>('iso')
+  const [sound, setSound] = useState(false)
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light')
+  const lastTick = useRef(-1)
+
+  useEffect(() => {
+    const ob = new MutationObserver(() => setDark(document.documentElement.dataset.theme !== 'light'))
+    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => ob.disconnect()
+  }, [])
 
   const load = (id: string) => {
     const t = buildPreset(id)
@@ -72,6 +86,29 @@ export default function NetworkBench() {
     if (res) for (const e of res.events) out[e.t].push(e)
     return out
   }, [res])
+
+  const story = useMemo(() => (res ? buildStory(res, topo) : []), [res, topo])
+  const alertsAt = useMemo(() => alertTimes(res), [res])
+  const tips = useMemo(() => (res ? insights(res, topo) : []), [res, topo])
+  const current = useMemo(() => {
+    let b: (typeof story)[number] | null = null
+    for (const x of story) if (x.t <= cursor) b = x
+    return b
+  }, [story, cursor])
+
+  useEffect(() => {
+    if (!sound || !res) return
+    const k = Math.floor(cursor)
+    if (k === lastTick.current) return
+    lastTick.current = k
+    const evs = byTick[k] ?? []
+    if (k === 0) sfx.start()
+    if (evs.some((e) => e.verdict === 'dropped' && e.kind !== 'legit')) sfx.block()
+    else if (evs.some((e) => e.kind === 'legit' && e.verdict === 'delivered') && k % 4 === 0) sfx.ok()
+    if (res.alerts.some((a) => a.t === k)) sfx.alert()
+    if (Object.values(res.compromisedAt).some((t) => t === k)) sfx.breach()
+    if (k === TICKS && !res.leaked && !Object.keys(res.compromisedAt).length) sfx.win()
+  }, [cursor, sound, res, byTick])
 
   const onSelect = useCallback(
     (id: string | null) => {
@@ -145,7 +182,29 @@ export default function NetworkBench() {
         <p className="bn-note">{PRESETS.find((p) => p.id === preset)?.note}</p>
         <div className="bn-grid">
           <div className="bn-board glass">
-            <Board topo={topo} sel={sel} linkFrom={linkFrom} byTick={byTick} cursor={cursor} compromisedAt={res?.compromisedAt ?? {}} onSelect={onSelect} onMove={move} />
+            <div className="bn-viewbar">
+              <Seg value={mode} onChange={setMode} label="نما" options={[{ v: '3d', label: 'سه‌بعدی' }, { v: '2d', label: 'دوبعدی' }]} />
+              {mode === '3d' && <Seg value={view} onChange={setView} options={[{ v: 'iso', label: 'مورب' }, { v: 'top', label: 'از بالا' }, { v: 'side', label: 'روبه‌رو' }]} />}
+              <Btn small active={sound} onClick={() => (unlock(), setSound(!sound))} title="صدای شبیه‌ساز">
+                {sound ? '🔊 صدا روشن' : '🔈 صدا خاموش'}
+              </Btn>
+            </div>
+            {mode === '3d' ? (
+              <Board3D topo={topo} sel={sel} linkFrom={linkFrom} byTick={byTick} cursor={cursor} compromisedAt={res?.compromisedAt ?? {}} alertsAt={alertsAt} onSelect={onSelect} onMove={move} view={view} dark={dark} />
+            ) : (
+              <Board topo={topo} sel={sel} linkFrom={linkFrom} byTick={byTick} cursor={cursor} compromisedAt={res?.compromisedAt ?? {}} onSelect={onSelect} onMove={move} />
+            )}
+            <div className={'bn-story ' + (current ? current.tone : '')}>
+              <b>{res ? (current ? current.text : 'سناریو در حال آغاز است…') : 'برای دیدن روایت لحظه‌به‌لحظهٔ حمله و دفاع، سناریو را اجرا کنید.'}</b>
+              {res && (
+                <div className="bn-beats">
+                  {story.map((b, i) => (
+                    <button key={i} className={'bn-beat ' + b.tone + (b.t <= cursor ? ' on' : '')} style={{ insetInlineStart: `${(b.t / TICKS) * 100}%` }} title={b.text} onClick={() => (setPlaying(false), setCursor(b.t))} />
+                  ))}
+                  <i className="bn-head" style={{ insetInlineStart: `${Math.min(100, (cursor / TICKS) * 100)}%` }} />
+                </div>
+              )}
+            </div>
             <div className="bn-legend">
               <span><i style={{ background: 'var(--ok)' }} /> ترافیک مجاز</span>
               <span><i style={{ background: 'var(--bad)' }} /> حمله</span>
@@ -179,6 +238,17 @@ export default function NetworkBench() {
           </div>
         </div>
       </Panel>
+      {res && tips.length > 0 && (
+        <Panel title="تحلیل خودکار" hint="برداشت موتور از نتیجهٔ همین اجرا">
+          <div className="bn-flows">
+            {tips.map((t, i) => (
+              <Callout key={i} kind={t.tone === 'ok' ? 'tip' : 'warn'}>
+                {t.text}
+              </Callout>
+            ))}
+          </div>
+        </Panel>
+      )}
       <Panel title="گزارش">
         <Report topo={topo} flows={flows} res={res} cursor={cursor} stale={stale} />
       </Panel>
