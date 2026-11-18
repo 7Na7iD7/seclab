@@ -84,3 +84,8 @@
 .cx-seq{color:#8bb4ff}.cx-iv{color:#ffc247}.cx-body{color:#4aa8ff}.cx-tag{color:#b06bff}.cx-plain{color:var(--ok)}
 .bp-matrix td.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
 .bp-matrix tr.cx-cur td{box-shadow:inset 0 0 0 1px var(--acc)}
+.ac-acts{display:inline-flex;gap:3px}
+.ac-chip{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font-size:11px;cursor:pointer;padding:0}
+.ac-chip.on{background:var(--acc);color:#fff;border-color:transparent}
+.ir-phase{flex:1 1 150px;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.ir-phase small{color:var(--mute);line-height:1.8}

@@ -57,7 +57,8 @@ export const BENCHES: Bench[] = [
     subtitle: 'موتور حدس رمز با فهرست کلمه، هزینهٔ KDF، سیاست گذرواژه و MFA.',
     icon: '🔑',
     phase: 4,
-    tags: ['KDF', 'Salt', 'TOTP', 'MFA']
+    tags: ['KDF', 'Salt', 'TOTP', 'MFA'],
+    load: () => import('./password')
   },
   {
     id: 'risk',
@@ -66,7 +67,8 @@ export const BENCHES: Bench[] = [
     subtitle: 'دارایی، تهدید و آسیب‌پذیری را ثبت کن، ریسک را حساب کن و اولویت وصله را بچین.',
     icon: '🎯',
     phase: 4,
-    tags: ['CVSS', 'ریسک', 'اولویت‌بندی']
+    tags: ['CVSS', 'ریسک', 'اولویت‌بندی'],
+    load: () => import('./risk')
   },
   {
     id: 'access',
@@ -75,7 +77,8 @@ export const BENCHES: Bench[] = [
     subtitle: 'سیاست‌های ACL، RBAC و ABAC را بنویس و روی درخواست‌های واقعی آزمون کن.',
     icon: '🗝️',
     phase: 5,
-    tags: ['RBAC', 'ABAC', 'حداقل اختیار']
+    tags: ['RBAC', 'ABAC', 'حداقل اختیار'],
+    load: () => import('./access')
   },
   {
     id: 'incident',
@@ -84,7 +87,8 @@ export const BENCHES: Bench[] = [
     subtitle: 'لاگ‌ها را تحلیل کن، رخداد را مهار کن و گزارش بنویس.',
     icon: '🚨',
     phase: 5,
-    tags: ['لاگ', 'پاسخ به رخداد', 'پشتیبان']
+    tags: ['لاگ', 'پاسخ به رخداد', 'پشتیبان'],
+    load: () => import('./incident')
   }
 ]
 
