@@ -73,3 +73,14 @@
 .bp-matrix th{color:var(--mute);font-weight:500;font-size:11.5px}
 .bp-matrix td.suf{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);font-weight:700}
 .bp-matrix td.need{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cx-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.cx-result{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);display:flex;flex-direction:column;gap:6px}
+.cx-result p{margin:0;font-size:13.5px;line-height:1.9}
+.cx-diff{direction:ltr;text-align:left;color:var(--bad)}
+.cx-bytes{display:flex;flex-direction:column;gap:12px}
+.cx-bytes>div{display:flex;flex-direction:column;gap:4px}
+.cx-bytes b{font-size:12.5px;font-weight:600}
+.cx-bytes code{display:block;direction:ltr;text-align:left;word-break:break-all;padding:8px 10px;border-radius:10px;background:var(--code);font-size:12.5px;line-height:1.7}
+.cx-seq{color:#8bb4ff}.cx-iv{color:#ffc247}.cx-body{color:#4aa8ff}.cx-tag{color:#b06bff}.cx-plain{color:var(--ok)}
+.bp-matrix td.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.bp-matrix tr.cx-cur td{box-shadow:inset 0 0 0 1px var(--acc)}

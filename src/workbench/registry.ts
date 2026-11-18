@@ -44,10 +44,11 @@ export const BENCHES: Bench[] = [
     id: 'crypto',
     chapters: [4, 5],
     title: 'میز کار رمزنگاری',
-    subtitle: 'بلوک‌های هش، HMAC، AES-GCM، RSA و امضا را به هم وصل کن و بایت‌های هر مرحله را بررسی کن.',
+    subtitle: 'رمز، MAC، امضا و تبادل کلید را کنار هم بگذار، بسته را روی سیم ببین و شنود، دستکاری، بازپخش و مرد میانی را اجرا کن.',
     icon: '🔐',
     phase: 3,
-    tags: ['AES-GCM', 'RSA', 'ECDSA', 'TLS']
+    tags: ['AES-GCM', 'RSA', 'ECDSA', 'TLS'],
+    load: () => import('./crypto')
   },
   {
     id: 'password',
