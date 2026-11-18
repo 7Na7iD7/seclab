@@ -1,0 +1,116 @@
+import { lazy, Suspense, useEffect, useMemo } from 'react'
+import Home from './Home'
+import Palette from './Palette'
+import { href, parse, useHash } from './router'
+import { useStore } from './store'
+
+const DeckPage = lazy(() => import('./DeckPage'))
+const GlossaryPage = lazy(() => import('./GlossaryPage'))
+const QuizPage = lazy(() => import('./QuizPage'))
+
+const Logo = () => (
+  <svg viewBox="0 0 64 64" aria-hidden>
+    <defs>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#5ee1ff" />
+        <stop offset="1" stopColor="#8b7cff" />
+      </linearGradient>
+    </defs>
+    <path d="M32 8 52 16v16c0 12-8 20-20 24C20 52 12 44 12 32V16z" fill="none" stroke="url(#lg)" strokeWidth="4" strokeLinejoin="round" />
+    <rect x="24" y="29" width="16" height="12" rx="3" fill="url(#lg)" />
+    <path d="M27 29v-4a5 5 0 0 1 10 0v4" fill="none" stroke="url(#lg)" strokeWidth="3" />
+  </svg>
+)
+
+export default function App() {
+  const hash = useHash()
+  const route = useMemo(() => parse(hash), [hash])
+  const theme = useStore((s) => s.theme)
+  const setTheme = useStore((s) => s.setTheme)
+  const setPalette = useStore((s) => s.setPalette)
+  const focus = useStore((s) => s.focus)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b14' : '#eef2f9')
+  }, [theme])
+
+  useEffect(() => {
+    const on = () => {
+      if (!document.fullscreenElement && useStore.getState().focus) useStore.getState().setFocus(false)
+    }
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
+
+  let page
+  switch (route.name) {
+    case 'chapter':
+      page = <DeckPage key={route.n} n={route.n} i={route.i} />
+      break
+    case 'glossary':
+      page = <GlossaryPage q0={route.q} />
+      break
+    case 'quiz':
+      page = <QuizPage key={route.n} n0={route.n} />
+      break
+    default:
+      page = <Home />
+  }
+
+  return (
+    <div className="shell">
+      <div className="aurora" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </div>
+      {!focus && (
+        <header className="top">
+          <a className="brand" href={href('/')}>
+            <Logo />
+            <span>
+              SECLAB
+              <small>آزمایشگاه رایانش امن</small>
+            </span>
+          </a>
+          <nav className="nav" aria-label="ناوبری اصلی">
+            <a href={href('/')} className={route.name === 'home' ? 'on' : ''}>
+              خانه
+            </a>
+            <a href={href('/c/1/0')} className={route.name === 'chapter' ? 'on' : ''}>
+              فصل‌ها
+            </a>
+            <a href={href('/glossary')} className={route.name === 'glossary' ? 'on' : ''}>
+              واژه‌نامه
+            </a>
+            <a href={href('/quiz')} className={route.name === 'quiz' ? 'on' : ''}>
+              آزمون
+            </a>
+          </nav>
+          <div className="top-end">
+            <button type="button" className="search-btn" onClick={() => setPalette(true)}>
+              🔎 <span>جستجو</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="تغییر تم"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+          </div>
+        </header>
+      )}
+      <main className="page">
+        <Suspense fallback={<div className="lab-load">در حال بارگذاری…</div>}>{page}</Suspense>
+      </main>
+      {!focus && (
+        <footer className="foot">برگرفته از جزوهٔ «مبانی رایانش امن» · همهٔ شبیه‌سازها آموزشی‌اند و هیچ داده‌ای از مرورگر خارج نمی‌شود</footer>
+      )}
+      <Palette />
+    </div>
+  )
+}
