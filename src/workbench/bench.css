@@ -92,3 +92,9 @@
 .bn-hud{position:absolute;inset-block-start:10px;inset-inline-end:10px;display:flex;gap:6px;z-index:3;direction:rtl}
 .bn-hud button{background:rgba(8,12,26,.62);backdrop-filter:blur(10px);color:#e8eefc;border:1px solid rgba(160,185,255,.28);border-radius:10px;padding:5px 10px;font:600 11.5px Vazirmatn,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
 .bn-hud button:hover{background:rgba(60,90,200,.55);border-color:rgba(190,210,255,.6)}
+.bn-hud button{white-space:nowrap}
+@media (max-width:640px){
+.bn-3d,.bn-3d-wide{aspect-ratio:auto;height:min(68vh,460px);min-height:320px}
+.bn-hud{inset-block-start:6px;inset-inline-end:6px;gap:4px}
+.bn-hud button{padding:4px 8px;font-size:10.5px;border-radius:8px}
+}

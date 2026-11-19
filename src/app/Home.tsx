@@ -1,17 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { CHAPTERS, TOTALS } from '@/content'
 import { fa } from '@/lib/format'
 import { Badge, Stat } from '@/ui'
-import HeroNet from './HeroNet'
 import { href } from './router'
 import { useStore } from './store'
 
-const LAYERS = [
-  { t: 'content', d: 'متن اسلایدها، واژه‌نامه و پرسش‌ها؛ داده‌ی خالص برگرفته از جزوه.' },
-  { t: 'core', d: 'منطق خالص و تست‌شده: رمزنگاری با Web Crypto، شبیه‌سازها و موتورهای تصمیم.' },
-  { t: 'labs', d: 'رابط هر آزمایشگاه؛ بارگذاری تنبل به‌ازای هر فصل.' },
-  { t: 'ui', d: 'سیستم طراحی شیشه‌ای با تم تیره و روشن و پشتیبانی RTL.' },
-  { t: 'app', d: 'روتر، استور پیشرفت، جستجوی سراسری و حالت ارائه.' }
-]
+const HeroNet = lazy(() => import('./HeroNet'))
+
+const CHIPS = ['HMAC', 'RSA', 'TLS 1.3', 'SQL Injection', 'Firewall', 'RBAC', 'SIEM']
 
 export default function Home() {
   const visited = useStore((s) => s.visited)
@@ -20,33 +16,52 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <HeroNet />
+        <div className="hero-bg" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+        <Suspense fallback={null}>
+          <HeroNet />
+        </Suspense>
         <div className="hero-in">
-          <span className="eyebrow">🛡️ درس مبانی رایانش امن</span>
-          <h1>رایانش امن را ببین، دست بزن، بفهم</h1>
+          <span className="eyebrow">
+            <i className="dot" />
+            🛡️ درس مبانی رایانش امن
+          </span>
+          <h1>
+            حمله را <em>ببین</em>، دفاع را بساز
+          </h1>
           <p>
             جزوهٔ درس به {fa(TOTALS.chapters)} دک اسلاید تبدیل شده و کنار هر مفهوم یک آزمایشگاه زنده است: هش و HMAC واقعی، RSA، TLS، فایروال،
             تزریق SQL و دفاع لایه‌ای پرتال دانشگاه.
           </p>
+          <div className="hero-chips" aria-hidden>
+            {CHIPS.map((c) => (
+              <span key={c} className="mono ltr">
+                {c}
+              </span>
+            ))}
+          </div>
           <div className="hero-cta">
-            <a className="btn primary" href={href('/c/1/0')}>
+            <a className="btn primary lg" href={href('/c/1/0')}>
               شروع از فصل ۱
             </a>
-            <a className="btn" href={href('/quiz')}>
+            <a className="btn lg" href={href('/quiz')}>
               آزمون خودسنجی
             </a>
-            <a className="btn ghost" href={href('/glossary')}>
+            <a className="btn ghost lg" href={href('/glossary')}>
               واژه‌نامه
             </a>
           </div>
         </div>
       </section>
       <div className="stats">
-        <Stat label="فصل" value={fa(TOTALS.chapters)} />
-        <Stat label="اسلاید" value={fa(TOTALS.slides)} />
-        <Stat label="آزمایشگاه زنده" value={fa(TOTALS.labs)} tone="ok" />
-        <Stat label="پرسش آزمون" value={fa(TOTALS.quiz)} tone="info" />
-        <Stat label="اسلاید دیده‌شده" value={fa(done)} tone="acc" sub={`از ${fa(TOTALS.slides)}`} />
+        <Stat label="📚 فصل" value={fa(TOTALS.chapters)} />
+        <Stat label="🖼️ اسلاید" value={fa(TOTALS.slides)} />
+        <Stat label="🧪 آزمایشگاه زنده" value={fa(TOTALS.labs)} tone="ok" />
+        <Stat label="❓ پرسش آزمون" value={fa(TOTALS.quiz)} tone="info" />
+        <Stat label="✅ اسلاید دیده‌شده" value={fa(done)} tone="acc" sub={`از ${fa(TOTALS.slides)}`} />
       </div>
       <div className="sec-h">
         <h2>نقشهٔ درسنامه‌ها</h2>
@@ -74,18 +89,6 @@ export default function Home() {
             </a>
           )
         })}
-      </div>
-      <div className="sec-h">
-        <h2>معماری لایه‌ای</h2>
-        <span>وابستگی‌ها فقط رو به پایین</span>
-      </div>
-      <div className="layers">
-        {LAYERS.map((l) => (
-          <div className="layer" key={l.t}>
-            <code className="mono ltr">src/{l.t}</code>
-            <p>{l.d}</p>
-          </div>
-        ))}
       </div>
     </>
   )
