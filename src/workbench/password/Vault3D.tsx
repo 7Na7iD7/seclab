@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { Stage } from '../three/stage'
 import { makeLabel } from '../three/labels'
+import { serverDevice } from '../three/devices'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { metal, plastic } from '../three/materials'
 
 type Props = { names: string[]; times: number[]; elapsed: number; dark: boolean; view: 'iso' | 'top' | 'side' }
 
@@ -22,46 +25,72 @@ export default function Vault3D(props: Props) {
 
     const rig = new THREE.Group()
     rig.position.set(-12.5, 0, 0)
-    const rack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 2.6), new THREE.MeshStandardMaterial({ color: 0x3a2a4a, metalness: 0.7, roughness: 0.3 }))
-    rack.position.y = 1.7
-    rack.castShadow = true
-    rig.add(rack)
+    const rackDev = serverDevice(0xff3358, 6, 'web')
+    rackDev.group.rotation.y = Math.PI / 2
+    rackDev.group.scale.setScalar(1.15)
+    rig.add(rackDev.group)
     const fans: THREE.Mesh[] = []
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 2; c++) {
-        const fan = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.06, 8, 20), emi(0xff3d6b, 2.2))
-        fan.position.set(-0.45 + c * 0.9, 0.7 + r * 1.0, 1.32)
-        rig.add(fan)
-        fans.push(fan)
-      }
-    }
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, 0.2, 40), new THREE.MeshStandardMaterial({ color: 0x131b36, metalness: 0.7, roughness: 0.3 }))
-    base.position.y = 0.1
-    rig.add(base)
     const rl = makeLabel('دستگاه شکستن گذرواژه', '#ff8aa0')
     rl.position.set(0, 5, 0)
     rig.add(rl)
     scene.add(rig)
 
-    type V = { g: THREE.Group; door: THREE.Group; ring: THREE.Mesh; label: ReturnType<typeof makeLabel>; sparks: THREE.Points; open: number; boom: number }
+    type V = { g: THREE.Group; door: THREE.Group; ring: THREE.Mesh; wheel: THREE.Group; led: THREE.MeshStandardMaterial; label: ReturnType<typeof makeLabel>; sparks: THREE.Points; open: number; boom: number }
     const vs: V[] = ref.current.names.map((name, i) => {
       const g = new THREE.Group()
       g.position.copy(pos(i))
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 2.2), new THREE.MeshStandardMaterial({ color: 0x34437e, metalness: 0.7, roughness: 0.3 }))
-      body.position.y = 1.2
+      const rb = (w: number, h: number, d: number, r = 0.08) => new RoundedBoxGeometry(w, h, d, 3, r)
+      const plinth = new THREE.Mesh(rb(2.5, 0.22, 2.5, 0.05), metal(0x1b2447))
+      plinth.position.y = 0.11
+      plinth.receiveShadow = true
+      g.add(plinth)
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.04, 2.55), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x35d49a, emissiveIntensity: 1.4, toneMapped: false }))
+      strip.position.y = 0.04
+      g.add(strip)
+      const body = new THREE.Mesh(rb(2.2, 2.4, 2.2, 0.12), metal(0x3a4a8c))
+      body.position.y = 1.43
       body.castShadow = true
       g.add(body)
+      for (const [x, y] of [[-0.95, 0.4], [-0.95, 2.4], [0.95, 0.4], [0.95, 2.4]]) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), metal(0xc2cbe6, { roughness: 0.25 }))
+        bolt.rotation.x = Math.PI / 2
+        bolt.position.set(x, y + 0.1, 1.12)
+        g.add(bolt)
+      }
       const door = new THREE.Group()
-      door.position.set(-1.1, 1.2, 1.12)
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(2, 2.2, 0.12), new THREE.MeshStandardMaterial({ color: 0x4a5aa0, metalness: 0.85, roughness: 0.22 }))
-      panel.position.x = 1
+      door.position.set(-1.0, 1.43, 1.12)
+      const panel = new THREE.Mesh(rb(2.0, 2.15, 0.14, 0.07), metal(0x5566aa, { roughness: 0.3 }))
+      panel.position.x = 1.0
+      panel.castShadow = true
       door.add(panel)
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 10, 40), emi(0x35d49a, 2.4))
-      ring.position.set(1, 0, 0.1)
+      for (let h = 0; h < 2; h++) {
+        const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 12), metal(0xaab4d4))
+        hinge.position.set(-0.02, h ? 0.7 : -0.7, 0.02)
+        door.add(hinge)
+      }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 12, 48), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x35d49a, emissiveIntensity: 2.4, toneMapped: false }))
+      ring.position.set(1.0, 0.1, 0.12)
       door.add(ring)
-      const spokes = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), emi(0x35d49a, 1.6))
-      spokes.position.set(1, 0, 0.12)
-      door.add(spokes)
+      const wheel = new THREE.Group()
+      wheel.position.set(1.0, 0.1, 0.16)
+      for (let k = 0; k < 6; k++) {
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), metal(0xd6dcf2, { roughness: 0.2 }))
+        spoke.rotation.z = (k / 6) * Math.PI
+        wheel.add(spoke)
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), metal(0xd6dcf2))
+        knob.position.set(Math.cos((k / 6) * Math.PI * 2) * 0.45, Math.sin((k / 6) * Math.PI * 2) * 0.45, 0)
+        wheel.add(knob)
+      }
+      wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16), metal(0xaab4d4)).rotateX(Math.PI / 2))
+      door.add(wheel)
+      const pad = new THREE.Mesh(rb(0.5, 0.7, 0.05, 0.02), plastic(0x0b1020))
+      pad.position.set(1.6, 0.1, 0.1)
+      door.add(pad)
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x35d49a, emissiveIntensity: 2.5, toneMapped: false }))
+      led.position.set(1.6, 0.32, 0.14)
+      door.add(led)
+      const ledMat = led.material as THREE.MeshStandardMaterial
+      const wheelRef = wheel
       g.add(door)
       const label = makeLabel(name, '#e8eefc', 0.9)
       label.position.set(0, 3.7, 0)
@@ -74,7 +103,7 @@ export default function Vault3D(props: Props) {
       sparks.position.y = 2.4
       g.add(sparks)
       scene.add(g)
-      return { g, door, ring, label, sparks, open: 0, boom: 0 }
+      return { g, door, ring, wheel: wheelRef, led: ledMat, label, sparks, open: 0, boom: 0 }
     })
 
     const bead = new THREE.SphereGeometry(0.09, 8, 8)
@@ -112,6 +141,8 @@ export default function Vault3D(props: Props) {
         if (!cracked) v.boom = 0
         if (v.boom > 0) v.boom += dt
         v.door.rotation.y = -v.open * 1.9
+        v.wheel.rotation.z = i === target ? t * 6 : v.open * 3
+        v.led.emissive.set(cracked ? 0xff3d6b : i === target ? 0xffc247 : 0x35d49a)
         const rm = v.ring.material as THREE.MeshStandardMaterial
         rm.emissive.set(cracked ? 0xff3d6b : 0x35d49a)
         rm.emissiveIntensity = cracked ? 2.5 + Math.sin(t * 8) : 2.4
@@ -135,10 +166,7 @@ export default function Vault3D(props: Props) {
           m.position.y += Math.sin(f * Math.PI * 4 + k) * 0.08
         })
       }
-      fans.forEach((f, i) => {
-        f.rotation.z = t * (4 + i)
-        ;(f.material as THREE.MeshStandardMaterial).emissiveIntensity = hasTarget ? 3 + Math.sin(t * 9 + i) : 0.5
-      })
+      rackDev.update(t, { hit: false, sel: false, busy: hasTarget ? 1 : 0.1, alert: false })
       stage.bloom.strength = 0.55
     })
     return () => {

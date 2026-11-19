@@ -110,12 +110,22 @@ export default function Board3D(props: Props) {
 
     const linkGroup = new THREE.Group()
     world.add(linkGroup)
-    const linkMeshes: { a: string; b: string; m: THREE.Mesh; glowM: THREE.Mesh }[] = []
+    const linkMeshes: { a: string; b: string; m: THREE.Mesh; glowM: THREE.Mesh; plugs: THREE.Mesh[]; dashes: THREE.Mesh[] }[] = []
     topo.links.forEach(([a, b]) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 10), new THREE.MeshStandardMaterial({ color: 0x1d2a55, metalness: 0.8, roughness: 0.3, emissive: 0x2c4bd1, emissiveIntensity: 0.55 }))
       const glowM = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 10), new THREE.MeshBasicMaterial({ color: 0x3d6bff, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+      const plugs = [0, 1].map(() => {
+        const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.28, 12), new THREE.MeshPhysicalMaterial({ color: 0x9aa7d0, metalness: 0.9, roughness: 0.25 }))
+        linkGroup.add(pl)
+        return pl
+      })
+      const dashes = Array.from({ length: 5 }, () => {
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0x7fa6ff, toneMapped: false }))
+        linkGroup.add(d)
+        return d
+      })
       linkGroup.add(m, glowM)
-      linkMeshes.push({ a, b, m, glowM })
+      linkMeshes.push({ a, b, m, glowM, plugs, dashes })
     })
 
     const pgeo = new THREE.SphereGeometry(0.14, 12, 10)
@@ -255,7 +265,7 @@ export default function Board3D(props: Props) {
         } else o.shock.visible = false
       })
 
-      linkMeshes.forEach(({ a, b, m, glowM }) => {
+      linkMeshes.forEach(({ a, b, m, glowM, plugs, dashes }) => {
         const A = pos.get(a)
         const B = pos.get(b)
         if (!A || !B) return
@@ -268,7 +278,18 @@ export default function Board3D(props: Props) {
           o.scale.set(1, len, 1)
           o.quaternion.setFromUnitVectors(up3, vb.clone().sub(va).normalize())
         }
+        const dir = vb.clone().sub(va).normalize()
+        const q = new THREE.Quaternion().setFromUnitVectors(up3, dir)
+        plugs[0].position.copy(va).addScaledVector(dir, 0.6)
+        plugs[1].position.copy(vb).addScaledVector(dir, -0.6)
+        plugs.forEach((pl) => pl.quaternion.copy(q))
         const load = Math.min(1, (busy[a] ?? 0) * 0.5 + (busy[b] ?? 0) * 0.5)
+        dashes.forEach((d, i) => {
+          const f = (t * (0.25 + load * 0.9) + i / dashes.length) % 1
+          d.position.lerpVectors(va, vb, f)
+          d.scale.setScalar(0.6 + load * 1.2)
+          ;(d.material as THREE.MeshBasicMaterial).color.set(load > 0.5 ? 0xffd27f : 0x7fa6ff)
+        })
         ;(m.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.5 + load * 2.2
         ;(glowM.material as THREE.MeshBasicMaterial).opacity = 0.08 + load * 0.2
       })

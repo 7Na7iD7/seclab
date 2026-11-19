@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { Stage } from '../three/stage'
 import { makeLabel } from '../three/labels'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RESOURCES, USERS, type Cell } from '@/core/access'
 
 export type Attempt = { key: number; res: string; allow: boolean }
@@ -58,6 +59,37 @@ export default function Campus3D(props: Props) {
       warn.rotation.x = Math.PI / 2
       warn.position.set(0, 0.35, 3.3)
       g.add(warn)
+      const prop = new THREE.Group()
+      const pm = new THREE.MeshPhysicalMaterial({ color: 0x8794c8, metalness: 0.7, roughness: 0.3 })
+      if (r.kind === 'transcript' || r.kind === 'grades') {
+        for (let k = 0; k < 4; k++) {
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.9), pm)
+          sh.position.set(-0.9 + (k % 2) * 1.8, 0.7 + Math.floor(k / 2) * 0.7, -1.5)
+          prop.add(sh)
+        }
+        for (let k = 0; k < 9; k++) {
+          const folder = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: [0x4aa8ff, 0x35d49a, 0xffb020][k % 3], roughness: 0.6 }))
+          folder.position.set(-1.4 + (k % 3) * 0.3, 1.0 + Math.floor(k / 3) * 0.7 - 0.05, -1.5)
+          prop.add(folder)
+        }
+      } else if (r.kind === 'exam' || r.kind === 'payroll') {
+        const safe = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.5, 1.2, 3, 0.08), pm)
+        safe.position.set(0, 0.95, -1.3)
+        prop.add(safe)
+        const dial = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 24), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: col, emissiveIntensity: 2, toneMapped: false }))
+        dial.position.set(0, 1.0, -0.68)
+        prop.add(dial)
+      } else {
+        for (let k = 0; k < 3; k++) {
+          const rack = new THREE.Mesh(new RoundedBoxGeometry(0.7, 2.0, 0.8, 3, 0.05), pm)
+          rack.position.set(-1.2 + k * 1.2, 1.2, -1.5)
+          prop.add(rack)
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.03), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: col, emissiveIntensity: 2.4, toneMapped: false }))
+          led.position.set(-1.2 + k * 1.2, 1.5, -1.08)
+          prop.add(led)
+        }
+      }
+      g.add(prop)
       const label = makeLabel(r.title, '#e8eefc', 0.8)
       label.position.set(0, 4.2, 0)
       g.add(label)
@@ -70,21 +102,42 @@ export default function Campus3D(props: Props) {
       const g = new THREE.Group()
       g.position.copy(lobby(i))
       const c = ROLE_COL[u.role]
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.9, 6, 16), new THREE.MeshStandardMaterial({ color: c, metalness: 0.3, roughness: 0.4, emissive: c, emissiveIntensity: 0.25 }))
-      body.position.y = 1.15
+      const skin = new THREE.MeshStandardMaterial({ color: 0xf0cfb8, roughness: 0.6 })
+      const cloth = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.55, metalness: 0.1, clearcoat: 0.3, emissive: c, emissiveIntensity: 0.18 })
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1b2040, roughness: 0.7 })
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.7, 6, 16), cloth)
+      body.position.y = 1.45
       body.castShadow = true
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), new THREE.MeshStandardMaterial({ color: 0xf2d6c0, roughness: 0.6 }))
-      head.position.y = 2.15
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 18), skin)
+      head.position.y = 2.28
+      head.castShadow = true
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.38), dark)
+      hair.position.y = 2.31
+      const mkLimb = (x: number, y: number, len: number, m: THREE.Material) => {
+        const pivot = new THREE.Group()
+        pivot.position.set(x, y, 0)
+        const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, len, 4, 10), m)
+        l.position.y = -len / 2 - 0.1
+        l.castShadow = true
+        pivot.add(l)
+        return pivot
+      }
+      const armL = mkLimb(-0.46, 1.78, 0.55, cloth)
+      const armR = mkLimb(0.46, 1.78, 0.55, cloth)
+      const legL = mkLimb(-0.17, 1.05, 0.7, dark)
+      const legR = mkLimb(0.17, 1.05, 0.7, dark)
+      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.03), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: c, emissiveIntensity: 2, toneMapped: false }))
+      badge.position.set(0.15, 1.7, 0.33)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 8, 32), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: c, emissiveIntensity: 2, toneMapped: false }))
       ring.rotation.x = Math.PI / 2
       ring.position.y = 0.12
-      g.add(body, head, ring)
+      g.add(body, head, hair, armL, armR, legL, legR, badge, ring)
       const label = makeLabel(u.name, '#ffffff', 0.7)
       label.position.set(0, 3.2, 0)
       g.add(label)
       g.traverse((o) => (o.userData.user = u.id))
       scene.add(g)
-      return { id: u.id, g, body, ring, label, home: lobby(i), walk: null as null | { t0: number; to: THREE.Vector3; allow: boolean } }
+      return { id: u.id, g, body, ring, limbs: [armL, armR, legL, legR], label, home: lobby(i), walk: null as null | { t0: number; to: THREE.Vector3; allow: boolean } }
     })
 
     const flash = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({ color: 0xff3d6b, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
@@ -144,6 +197,12 @@ export default function Campus3D(props: Props) {
         ringM.emissiveIntensity = sel ? 4 + Math.sin(t * 5) : 1.2
         pe.g.scale.setScalar(sel ? 1.12 : 1)
         pe.label.setText(USERS.find((u) => u.id === pe.id)!.name, sel ? '#ffffff' : '#aab6d8')
+        const moving = !!pe.walk
+        const sw = moving ? Math.sin(t * 11) * 0.7 : Math.sin(t * 1.5 + pe.id.length) * 0.05
+        pe.limbs[0].rotation.x = sw
+        pe.limbs[1].rotation.x = -sw
+        pe.limbs[2].rotation.x = -sw
+        pe.limbs[3].rotation.x = sw
         if (pe.walk) {
           const u = (t - pe.walk.t0) / 1.6
           if (u < 1) {
