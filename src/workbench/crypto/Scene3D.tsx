@@ -228,6 +228,7 @@ export default function Scene3D(props: Props) {
     scene.add(verdict)
 
     let seen = -1
+    let burstKey = -1
     let t0 = 0
     let lastView = ''
     const lerp = (a: THREE.Vector3, b: THREE.Vector3, f: number, arc: number) => {
@@ -412,6 +413,10 @@ export default function Scene3D(props: Props) {
             const txt = !atk ? 'پیام تحویل شد' : succ ? 'حمله موفق شد' : o?.verdict === 'blocked' ? 'حمله خنثی شد' : 'حمله‌ای نبود'
             verdict.visible = true
             verdict.setText(txt, col)
+            if (burstKey !== seen) {
+              burstKey = seen
+              stage.fx.burst(new THREE.Vector3(B.x, 2.4, 0), colN, 40, 5)
+            }
             const age = Math.min(1.6, s - end)
             const rm = ring.material as THREE.MeshBasicMaterial
             rm.color.set(colN)

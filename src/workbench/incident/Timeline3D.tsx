@@ -243,6 +243,7 @@ export default function Timeline3D(props: Props) {
       m.instanceMatrix.needsUpdate = true
     }
 
+    const fired = new Set<number>()
     let lastView = ''
     const off = stage.onFrame((t) => {
       const p = ref.current
@@ -309,6 +310,11 @@ export default function Timeline3D(props: Props) {
       beacons.forEach((b) => {
         const vis = p.cursor >= b.a.t
         b.g.visible = vis
+        if (!vis) fired.delete(beacons.indexOf(b))
+        if (vis && !fired.has(beacons.indexOf(b)) && p.cursor - b.a.t < 12) {
+          fired.add(beacons.indexOf(b))
+          stage.fx.burst(new THREE.Vector3(b.g.position.x, 3.2, b.g.position.z), RC[b.a.rule], 24, 3.5)
+        }
         if (vis) {
           b.cone.position.y = 3.2 + Math.sin(t * 4) * 0.12
           b.cone.rotation.y = t * 2

@@ -213,6 +213,7 @@ export default function Board3D(props: Props) {
 
     const vec = new THREE.Vector3()
     const up3 = new THREE.Vector3(0, 1, 0)
+    const wasHit = new Map<string, boolean>()
     let lastView = ''
     const off = stage.onFrame((t) => {
       const p = ref.current
@@ -238,6 +239,8 @@ export default function Board3D(props: Props) {
         const alerts = p.alertsAt[n.id] ?? []
         const alert = alerts.some((a) => p.cursor >= a && p.cursor - a < 3)
         const hit = hitNow(n.id)
+        if (hit && !wasHit.get(n.id) && p.cursor - p.compromisedAt[n.id] < 1.5) stage.fx.burst(new THREE.Vector3(w.x, 1.6, w.z), 0xff3358)
+        wasHit.set(n.id, hit)
         o.dev.update(t, { hit, sel: p.sel === n.id || p.linkFrom === n.id, busy: busy[n.id] ?? 0, alert })
         o.name.setText(n.name, hit ? '#ff6a86' : p.sel === n.id ? '#ffffff' : '#e8eefc')
         let tag = ''

@@ -9,6 +9,7 @@ import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { floorMaps, glowSprite } from './materials'
+import { Fx } from './fx'
 
 const GRAIN = {
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, amount: { value: 0.035 }, aberr: { value: 0.0007 } },
@@ -52,6 +53,9 @@ export class Stage {
   readonly bloom: UnrealBloomPass
   readonly ground: THREE.Mesh
   readonly quality: Quality
+  readonly fx: Fx
+  private intro = 0
+  private touched = false
   private frames = new Set<FrameFn>()
   private raf = 0
   private clock = new THREE.Clock()
@@ -139,8 +143,12 @@ export class Stage {
     this.controls.maxDistance = 70
     this.controls.zoomSpeed = 0.8
     this.controls.target.set(0, 0, 0)
+    this.controls.addEventListener('start', () => (this.touched = true))
+    this.fx = new Fx(this.scene)
+    if (hi) this.shafts()
 
-    this.composer = new EffectComposer(this.renderer)
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: hi ? 4 : 2 })
+    this.composer = new EffectComposer(this.renderer, rt)
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), dark ? 0.55 : 0.3, 0.6, dark ? 0.72 : 0.9)
     this.composer.addPass(this.bloom)
@@ -159,6 +167,28 @@ export class Stage {
     this.ro.observe(host)
     this.resize()
     this.loop()
+  }
+
+  private shafts() {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { c: { value: new THREE.Color(this.dark ? 0x7fa4ff : 0xffffff) }, k: { value: this.dark ? 0.085 : 0.05 } },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader: 'uniform vec3 c;uniform float k;varying vec2 vUv;void main(){float a=k*(0.1+0.9*vUv.y)*smoothstep(0.0,0.25,vUv.y);gl_FragColor=vec4(c,a);}',
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    })
+    ;[
+      [-10, 0.1, -3, 0.18],
+      [6, 0.1, -9, -0.12],
+      [14, 0.1, 4, 0.1]
+    ].forEach(([x, , z, tilt]) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 4.6, 28, 28, 1, true), mat)
+      m.position.set(x, 13, z)
+      m.rotation.z = tilt
+      this.scene.add(m)
+    })
   }
 
   private skyTexture(dark: boolean) {
@@ -247,6 +277,16 @@ export class Stage {
     const dt = Math.min(0.05, this.clock.getDelta())
     const t = this.clock.elapsedTime
     this.controls.update()
+    if (!this.touched && this.intro < 2.2) {
+      this.intro += dt
+      const e = 1 - Math.pow(1 - Math.min(1, this.intro / 2.2), 3)
+      this.camera.fov = 40 + (1 - e) * 34
+      this.camera.updateProjectionMatrix()
+    } else if (this.camera.fov !== 40) {
+      this.camera.fov = 40
+      this.camera.updateProjectionMatrix()
+    }
+    this.fx.update(dt)
     this.frames.forEach((f) => f(t, dt))
     this.dust.rotation.y = t * 0.012
     const p = this.dust.geometry.attributes.position as THREE.BufferAttribute
