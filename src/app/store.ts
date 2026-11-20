@@ -41,7 +41,7 @@ type State = {
 export const useStore = create<State>()(
   persist(
     (set) => ({
-      theme: 'dark',
+      theme: typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
       visited: {},
       best: {},
       palette: false,
