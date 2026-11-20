@@ -29,11 +29,13 @@ type State = {
   theme: 'dark' | 'light'
   visited: Record<string, 1>
   best: Record<string, number>
+  notes: Record<string, string>
   palette: boolean
   focus: boolean
   setTheme: (t: 'dark' | 'light') => void
   visit: (id: string) => void
   setBest: (k: string, v: number) => void
+  setNote: (k: string, v: string) => void
   setPalette: (v: boolean) => void
   setFocus: (v: boolean) => void
 }
@@ -44,18 +46,26 @@ export const useStore = create<State>()(
       theme: typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
       visited: {},
       best: {},
+      notes: {},
       palette: false,
       focus: false,
       setTheme: (theme) => set({ theme }),
       visit: (id) => set((s) => (s.visited[id] ? s : { visited: { ...s.visited, [id]: 1 } })),
       setBest: (k, v) => set((s) => ({ best: { ...s.best, [k]: Math.max(s.best[k] ?? 0, v) } })),
+      setNote: (k, v) =>
+        set((s) => {
+          const notes = { ...s.notes }
+          if (v.trim()) notes[k] = v
+          else delete notes[k]
+          return { notes }
+        }),
       setPalette: (palette) => set({ palette }),
       setFocus: (focus) => set({ focus })
     }),
     {
       name: 'seclab-v1',
       storage: createJSONStorage(() => safe),
-      partialize: (s) => ({ theme: s.theme, visited: s.visited, best: s.best })
+      partialize: (s) => ({ theme: s.theme, visited: s.visited, best: s.best, notes: s.notes })
     }
   )
 )

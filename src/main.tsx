@@ -7,6 +7,7 @@ import '@fontsource/vazirmatn/800.css'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/600.css'
 import './styles/global.css'
+import { registerSW } from 'virtual:pwa-register'
 import App from './app/App'
 
 createRoot(document.getElementById('root')!).render(
@@ -14,3 +15,10 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>
 )
+
+if (import.meta.env.PROD) {
+  registerSW({
+    immediate: true,
+    onOfflineReady: () => window.dispatchEvent(new Event('seclab-offline-ready'))
+  })
+}

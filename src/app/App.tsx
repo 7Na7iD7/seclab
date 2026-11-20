@@ -4,12 +4,14 @@ import Palette from './Palette'
 import { href, parse, useHash } from './router'
 import { useStore } from './store'
 import { Icon } from '@/ui/icons'
+import { InstallButton, PwaToasts } from './Pwa'
 
 const DeckPage = lazy(() => import('./DeckPage'))
 const GlossaryPage = lazy(() => import('./GlossaryPage'))
 const QuizPage = lazy(() => import('./QuizPage'))
 const LabIndex = lazy(() => import('./LabIndex'))
 const BenchPage = lazy(() => import('./BenchPage'))
+const Presenter = lazy(() => import('./Presenter'))
 
 const Logo = () => (
   <svg viewBox="0 0 64 64" aria-hidden>
@@ -35,7 +37,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b14' : '#eef2f9')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090a0e' : '#f4f5f9')
   }, [theme])
 
   useEffect(() => {
@@ -50,6 +52,9 @@ export default function App() {
   switch (route.name) {
     case 'chapter':
       page = <DeckPage key={route.n} n={route.n} i={route.i} />
+      break
+    case 'presenter':
+      page = <Presenter key={route.n} n={route.n} i={route.i} />
       break
     case 'glossary':
       page = <GlossaryPage q0={route.q} />
@@ -71,7 +76,7 @@ export default function App() {
         <i />
         <i />
       </div>
-      {!focus && (
+      {!focus && route.name !== 'presenter' && (
         <header className="top">
           <a className="brand" href={href('/')}>
             <Logo />
@@ -103,6 +108,7 @@ export default function App() {
             </a>
           </nav>
           <div className="top-end">
+            <InstallButton />
             <button type="button" className="search-btn" onClick={() => setPalette(true)}>
               <Icon name="search" size={16} /> <span>جستجو</span>
               <kbd>Ctrl K</kbd>
@@ -121,10 +127,11 @@ export default function App() {
       <main className="page">
         <Suspense fallback={<div className="lab-load">در حال بارگذاری…</div>}>{page}</Suspense>
       </main>
-      {!focus && (
+      {!focus && route.name !== 'presenter' && (
         <footer className="foot">برگرفته از جزوهٔ «مبانی رایانش امن» · همهٔ شبیه‌سازها آموزشی‌اند و هیچ داده‌ای از مرورگر خارج نمی‌شود</footer>
       )}
       <Palette />
+      <PwaToasts />
     </div>
   )
 }

@@ -6,10 +6,11 @@ import { fa } from '@/lib/format'
 import { useReducedMotion } from '@/hooks'
 import { Badge, Btn, Callout, Panel, Table } from '@/ui'
 import { LabHost } from './LabHost'
+import { deckItems, itemTitle, noteKey, suggestedNotes, type Item } from './deckItems'
+import { Laser, NotesPanel, PresentBar, TimerChip, useDeckSync } from './PresentTools'
+import { usePresent } from './present'
 import { go, href } from './router'
 import { useStore } from './store'
-
-type Item = { kind: 'intro' } | { kind: 'slide'; s: Slide } | { kind: 'quiz' }
 
 function Intro({ ch }: { ch: Chapter }) {
   return (
@@ -182,19 +183,20 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
   const setFocus = useStore((s) => s.setFocus)
   const [over, setOver] = useState(false)
   const calm = useReducedMotion()
+  const notesOn = usePresent((p) => p.notes)
+  const laserOn = usePresent((p) => p.laser)
   const dir = useRef(1)
   const prev = useRef(i)
 
-  const items = useMemo<Item[]>(
-    () => (ch ? [{ kind: 'intro' }, ...ch.slides.map((s) => ({ kind: 'slide' as const, s })), { kind: 'quiz' }] : []),
-    [ch]
-  )
+  const items = useMemo<Item[]>(() => (ch ? deckItems(ch) : []), [ch])
   const last = items.length - 1
   const idx = Math.min(Math.max(0, i), last)
   if (prev.current !== idx) {
     dir.current = idx > prev.current ? 1 : -1
     prev.current = idx
   }
+
+  useDeckSync('c', n, idx)
 
   const to = useCallback((k: number) => go(`/c/${n}/${Math.min(last, Math.max(0, k))}`), [n, last])
 
@@ -217,6 +219,13 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
       else if (e.key === 'End') to(last)
       else if (e.key.toLowerCase() === 'o') setOver((v) => !v)
       else if (e.key.toLowerCase() === 'f') toggleFocus()
+      else if (e.key.toLowerCase() === 'n') usePresent.getState().toggleNotes()
+      else if (e.key.toLowerCase() === 'l') usePresent.getState().toggleLaser()
+      else if (e.key.toLowerCase() === 't') {
+        const t = usePresent.getState()
+        if (t.running) t.pause()
+        else t.start()
+      } else if (e.key.toLowerCase() === 'p') openPresenter()
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
@@ -230,6 +239,10 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [idx, n])
+
+  const openPresenter = () => {
+    window.open(href(`/presenter/${n}/${idx}`), 'seclab-presenter', 'width=1180,height=760')
+  }
 
   const toggleFocus = () => {
     const next = !useStore.getState().focus
@@ -297,7 +310,17 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
           <Btn small onClick={() => setOver((v) => !v)} active={over} title="نمای کلی (O)">
             <Icon name="grid" size={14} /> نمای کلی
           </Btn>
-          <Btn small onClick={toggleFocus} active={focus} title="حالت ارائه (F)">
+          <TimerChip />
+          <Btn small onClick={() => usePresent.getState().toggleNotes()} active={notesOn} title="یادداشت سخنران (N)">
+            <Icon name="note" size={14} /> یادداشت
+          </Btn>
+          <Btn small onClick={() => usePresent.getState().toggleLaser()} active={laserOn} title="اشاره‌گر لیزری (L)">
+            <Icon name="pointer" size={14} /> لیزر
+          </Btn>
+          <Btn small onClick={openPresenter} title="نمای سخنران در پنجرهٔ جدا (P)">
+            <Icon name="external" size={14} /> نمای سخنران
+          </Btn>
+          <Btn small onClick={toggleFocus} active={focus} title="حالت ارائهٔ تمام‌صفحه (F)">
             <Icon name="present" size={14} /> ارائه
           </Btn>
         </div>
@@ -328,7 +351,7 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
             </motion.div>
           </AnimatePresence>
         )}
-        <div className="slide-nav">
+        <div className="slide-nav" hidden={focus}>
           <Btn onClick={() => to(idx - 1)} disabled={idx === 0}>
             → قبلی
           </Btn>
@@ -352,6 +375,9 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
           </Btn>
         </div>
       </div>
+      <NotesPanel id={noteKey(n, cur)} suggested={suggestedNotes(ch, cur)} title={itemTitle(ch, cur)} />
+      {focus && <PresentBar idx={idx} total={items.length} onPrev={() => to(idx - 1)} onNext={() => to(idx + 1)} onExit={toggleFocus} onPresenter={openPresenter} />}
+      <Laser />
     </div>
   )
 }
