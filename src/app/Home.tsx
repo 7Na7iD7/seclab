@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Icon, IconTile, CHAPTER_ICONS } from '@/ui/icons'
 import { CHAPTERS, TOTALS } from '@/content'
 import { fa } from '@/lib/format'
 import { Badge, Stat } from '@/ui'
@@ -27,7 +28,8 @@ export default function Home() {
         <div className="hero-in">
           <span className="eyebrow">
             <i className="dot" />
-            🛡️ درس مبانی رایانش امن
+            <Icon name="shieldCheck" size={15} />
+            درس مبانی رایانش امن
           </span>
           <h1>
             حمله را <em>ببین</em>، دفاع را بساز
@@ -57,11 +59,11 @@ export default function Home() {
         </div>
       </section>
       <div className="stats">
-        <Stat label="📚 فصل" value={fa(TOTALS.chapters)} />
-        <Stat label="🖼️ اسلاید" value={fa(TOTALS.slides)} />
-        <Stat label="🧪 آزمایشگاه زنده" value={fa(TOTALS.labs)} tone="ok" />
-        <Stat label="❓ پرسش آزمون" value={fa(TOTALS.quiz)} tone="info" />
-        <Stat label="✅ اسلاید دیده‌شده" value={fa(done)} tone="acc" sub={`از ${fa(TOTALS.slides)}`} />
+        <Stat label={<><Icon name="book" size={15} style={{ color: '#5ee1ff' }} /> فصل</>} value={fa(TOTALS.chapters)} />
+        <Stat label={<><Icon name="layers" size={15} style={{ color: '#8b7cff' }} /> اسلاید</>} value={fa(TOTALS.slides)} />
+        <Stat label={<><Icon name="flask" size={15} style={{ color: '#3ddc97' }} /> آزمایشگاه زنده</>} value={fa(TOTALS.labs)} tone="ok" />
+        <Stat label={<><Icon name="quiz" size={15} style={{ color: '#ffb84d' }} /> پرسش آزمون</>} value={fa(TOTALS.quiz)} tone="info" />
+        <Stat label={<><Icon name="check" size={15} style={{ color: '#5aa9ff' }} /> اسلاید دیده‌شده</>} value={fa(done)} tone="acc" sub={`از ${fa(TOTALS.slides)}`} />
       </div>
       <div className="sec-h">
         <h2>نقشهٔ درسنامه‌ها</h2>
@@ -73,7 +75,7 @@ export default function Home() {
           return (
             <a key={c.n} className="chcard" href={href(`/c/${c.n}/0`)} style={{ ['--ch' as string]: c.accent }}>
               <div className="chtop">
-                <div className="chnum">{c.icon}</div>
+                <IconTile name={CHAPTER_ICONS[c.n]} color={c.accent} size={46} />
                 <div>
                   <small className="mute">درسنامهٔ {fa(c.n)}</small>
                   <h3>{c.title}</h3>

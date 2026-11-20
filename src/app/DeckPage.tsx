@@ -1,3 +1,4 @@
+import { IconTile, Icon, CHAPTER_ICONS } from '@/ui/icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { chapterByN, type Chapter, type QuizItem, type Slide } from '@/content'
@@ -18,7 +19,7 @@ function Intro({ ch }: { ch: Chapter }) {
           <b>فصل {fa(ch.n)}</b> صفحه‌های {fa(ch.pages[0])} تا {fa(ch.pages[1])} جزوه
         </div>
         <h2>
-          {ch.icon} {ch.title}
+          <IconTile name={CHAPTER_ICONS[ch.n]} color={ch.accent} size={34} /> {ch.title}
         </h2>
         <p className="lead">{ch.summary}</p>
         <b>پس از این فصل می‌توانیم:</b>
@@ -255,11 +256,11 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
       }
 
   return (
-    <div className={'deck' + (focus ? ' full' : '')} style={{ ['--ch' as string]: ch.accent }}>
+    <div className={'deck' + (focus ? ' full' : '')} style={{ ['--ch' as string]: ch.accent, ['--acc' as string]: ch.accent, ['--acc2' as string]: `color-mix(in srgb, ${ch.accent} 55%, #8b7cff)`, ['--acc-s' as string]: `color-mix(in srgb, ${ch.accent} 14%, transparent)` }}>
       {!focus && (
         <nav className="panel rail" aria-label="اسلایدهای فصل">
           <h4>
-            <span>{ch.icon}</span> فصل {fa(ch.n)}
+            <IconTile name={CHAPTER_ICONS[ch.n]} color={ch.accent} size={30} /> فصل {fa(ch.n)}
           </h4>
           <button type="button" className={idx === 0 ? 'on' : ''} onClick={() => to(0)}>
             <span className="rn">•</span>
@@ -269,7 +270,7 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
             <button key={s.id} type="button" className={idx === k + 1 ? 'on' : ''} onClick={() => to(k + 1)}>
               <span className="rn">{s.ref}</span>
               <span>{s.title}</span>
-              {visited[`${n}.${s.id}`] && <span className="tick">✓</span>}
+              {visited[`${n}.${s.id}`] && <span className="tick"><Icon name="check" size={13} stroke={2.4} /></span>}
             </button>
           ))}
           <button type="button" className={idx === last ? 'on' : ''} onClick={() => to(last)}>
@@ -279,22 +280,25 @@ export default function DeckPage({ n, i }: { n: number; i: number }) {
         </nav>
       )}
       <div className="stage">
+        <span className="deck-wm" aria-hidden>
+          <Icon name={CHAPTER_ICONS[ch.n]} size={460} stroke={0.5} />
+        </span>
         <div className="stage-top">
           <div className="crumb">
             <a href={href('/')}>خانه</a>
             <span>/</span>
             <b style={{ color: 'var(--ink)' }}>
-              {ch.icon} {ch.title}
+              <IconTile name={CHAPTER_ICONS[ch.n]} color={ch.accent} size={34} /> {ch.title}
             </b>
           </div>
           <div className="progress" aria-label="پیشرفت فصل">
             <i style={{ width: (seen / Math.max(1, ch.slides.length)) * 100 + '%' }} />
           </div>
           <Btn small onClick={() => setOver((v) => !v)} active={over} title="نمای کلی (O)">
-            ▦ نمای کلی
+            <Icon name="grid" size={14} /> نمای کلی
           </Btn>
           <Btn small onClick={toggleFocus} active={focus} title="حالت ارائه (F)">
-            ⛶ ارائه
+            <Icon name="present" size={14} /> ارائه
           </Btn>
         </div>
         {over ? (

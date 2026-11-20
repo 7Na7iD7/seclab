@@ -3,6 +3,7 @@ import Home from './Home'
 import Palette from './Palette'
 import { href, parse, useHash } from './router'
 import { useStore } from './store'
+import { Icon } from '@/ui/icons'
 
 const DeckPage = lazy(() => import('./DeckPage'))
 const GlossaryPage = lazy(() => import('./GlossaryPage'))
@@ -81,24 +82,29 @@ export default function App() {
           </a>
           <nav className="nav" aria-label="ناوبری اصلی">
             <a href={href('/')} className={route.name === 'home' ? 'on' : ''}>
+              <Icon name="home" size={16} />
               خانه
             </a>
             <a href={href('/c/1/0')} className={route.name === 'chapter' ? 'on' : ''}>
+              <Icon name="book" size={16} />
               فصل‌ها
             </a>
             <a href={href('/lab')} className={route.name === 'lab' ? 'on' : ''}>
+              <Icon name="flask" size={16} />
               آزمایشگاه
             </a>
             <a href={href('/glossary')} className={route.name === 'glossary' ? 'on' : ''}>
+              <Icon name="layers" size={16} />
               واژه‌نامه
             </a>
             <a href={href('/quiz')} className={route.name === 'quiz' ? 'on' : ''}>
+              <Icon name="quiz" size={16} />
               آزمون
             </a>
           </nav>
           <div className="top-end">
             <button type="button" className="search-btn" onClick={() => setPalette(true)}>
-              🔎 <span>جستجو</span>
+              <Icon name="search" size={16} /> <span>جستجو</span>
               <kbd>Ctrl K</kbd>
             </button>
             <button
@@ -107,7 +113,7 @@ export default function App() {
               aria-label="تغییر تم"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             >
-              {theme === 'dark' ? '☀️' : '🌙'}
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
           </div>
         </header>
