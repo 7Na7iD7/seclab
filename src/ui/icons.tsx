@@ -175,7 +175,7 @@ const P: Record<string, ReactNode> = {
 
 export const CHAPTER_ICONS: Record<number, string> = { 1: 'shieldCheck', 2: 'target', 3: 'bug', 4: 'key', 5: 'lock', 6: 'hash', 7: 'fingerprint', 8: 'door', 9: 'wall', 10: 'code', 11: 'siren', 12: 'landmark' }
 
-export const BENCH_ICONS: Record<string, string> = { network: 'wall', portal: 'spider', crypto: 'lock', password: 'vault', risk: 'target', access: 'door', incident: 'siren' }
+export const BENCH_ICONS: Record<string, string> = { network: 'wall', portal: 'spider', crypto: 'lock', password: 'vault', risk: 'target', access: 'door', incident: 'siren', cia: 'shieldCheck', attack: 'bug' }
 
 export function Icon({ name, size = 20, stroke = 1.7, style }: { name: string; size?: number; stroke?: number; style?: CSSProperties }) {
   return (
