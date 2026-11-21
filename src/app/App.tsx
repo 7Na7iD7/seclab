@@ -3,6 +3,7 @@ import Home from './Home'
 import Palette from './Palette'
 import { href, parse, useHash } from './router'
 import { useStore } from './store'
+import { DEVELOPER, usePrefs } from './prefs'
 import { Icon } from '@/ui/icons'
 import { InstallButton, PwaToasts } from './Pwa'
 
@@ -12,6 +13,7 @@ const QuizPage = lazy(() => import('./QuizPage'))
 const LabIndex = lazy(() => import('./LabIndex'))
 const BenchPage = lazy(() => import('./BenchPage'))
 const Presenter = lazy(() => import('./Presenter'))
+const SettingsPage = lazy(() => import('./SettingsPage'))
 
 const Logo = () => (
   <svg viewBox="0 0 64 64" aria-hidden>
@@ -34,6 +36,27 @@ export default function App() {
   const setTheme = useStore((s) => s.setTheme)
   const setPalette = useStore((s) => s.setPalette)
   const focus = useStore((s) => s.focus)
+  const themeMode = usePrefs((s) => s.themeMode)
+  const fontScale = usePrefs((s) => s.fontScale)
+  const calm = usePrefs((s) => s.calm)
+
+  useEffect(() => {
+    if (themeMode !== 'auto') {
+      setTheme(themeMode)
+      return
+    }
+    if (typeof matchMedia !== 'function') return
+    const mq = matchMedia('(prefers-color-scheme: light)')
+    const apply = () => setTheme(mq.matches ? 'light' : 'dark')
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [themeMode, setTheme])
+
+  useEffect(() => {
+    document.documentElement.dataset.fs = String(fontScale)
+    document.documentElement.dataset.calm = calm ? '1' : '0'
+  }, [fontScale, calm])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -55,6 +78,9 @@ export default function App() {
       break
     case 'presenter':
       page = <Presenter key={route.n} n={route.n} i={route.i} />
+      break
+    case 'settings':
+      page = <SettingsPage />
       break
     case 'glossary':
       page = <GlossaryPage q0={route.q} />
@@ -117,10 +143,13 @@ export default function App() {
               type="button"
               className="icon-btn"
               aria-label="تغییر تم"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={() => usePrefs.getState().setThemeMode(theme === 'dark' ? 'light' : 'dark')}
             >
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
+            <a className={'icon-btn' + (route.name === 'settings' ? ' on' : '')} href={href('/settings')} aria-label="تنظیمات" title="تنظیمات">
+              <Icon name="gear" size={18} />
+            </a>
           </div>
         </header>
       )}
@@ -128,7 +157,7 @@ export default function App() {
         <Suspense fallback={<div className="lab-load">در حال بارگذاری…</div>}>{page}</Suspense>
       </main>
       {!focus && route.name !== 'presenter' && (
-        <footer className="foot">برگرفته از جزوهٔ «مبانی رایانش امن» · همهٔ شبیه‌سازها آموزشی‌اند و هیچ داده‌ای از مرورگر خارج نمی‌شود</footer>
+        <footer className="foot">برگرفته از جزوهٔ «مبانی رایانش امن» · همهٔ شبیه‌سازها آموزشی‌اند و هیچ داده‌ای از مرورگر خارج نمی‌شود · توسعه‌دهنده: <b className="ltr">{DEVELOPER}</b></footer>
       )}
       <Palette />
       <PwaToasts />

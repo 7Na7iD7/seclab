@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { useEffect, useState } from 'react'
+import { usePrefs } from './prefs'
 
 type PresentState = {
   running: boolean
@@ -21,7 +22,7 @@ export const usePresent = create<PresentState>((set, get) => ({
   running: false,
   startedAt: 0,
   base: 0,
-  limit: 15,
+  limit: usePrefs.getState().limit,
   laser: false,
   notes: false,
   start: () => {

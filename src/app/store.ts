@@ -38,6 +38,8 @@ type State = {
   setNote: (k: string, v: string) => void
   setPalette: (v: boolean) => void
   setFocus: (v: boolean) => void
+  importData: (d: { visited?: Record<string, 1>; best?: Record<string, number>; notes?: Record<string, string> }) => void
+  clear: (what: 'progress' | 'notes' | 'all') => void
 }
 
 export const useStore = create<State>()(
@@ -60,7 +62,14 @@ export const useStore = create<State>()(
           return { notes }
         }),
       setPalette: (palette) => set({ palette }),
-      setFocus: (focus) => set({ focus })
+      setFocus: (focus) => set({ focus }),
+      importData: (d) =>
+        set((s) => ({
+          visited: { ...s.visited, ...(d.visited ?? {}) },
+          best: Object.entries(d.best ?? {}).reduce((acc, [k, v]) => ({ ...acc, [k]: Math.max(acc[k] ?? 0, v) }), { ...s.best }),
+          notes: { ...s.notes, ...(d.notes ?? {}) }
+        })),
+      clear: (what) => set(what === 'notes' ? { notes: {} } : what === 'progress' ? { visited: {}, best: {} } : { visited: {}, best: {}, notes: {} })
     }),
     {
       name: 'seclab-v1',

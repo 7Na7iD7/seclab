@@ -4,6 +4,7 @@ import { fa } from '@/lib/format'
 import { go } from './router'
 import { useStore } from './store'
 import { fmtClock, useElapsed, usePresent } from './present'
+import { usePrefs } from './prefs'
 
 const LIMITS = [5, 10, 15, 20, 30, 45, 60]
 
@@ -145,6 +146,7 @@ export function NotesPanel({ id, suggested, title }: { id: string; suggested: st
   const toggle = usePresent((s) => s.toggleNotes)
   const note = useStore((s) => s.notes[id] ?? '')
   const setNote = useStore((s) => s.setNote)
+  const hints = usePrefs((s) => s.hints)
   if (!open) return null
   return (
     <aside className="notes-panel panel" aria-label="یادداشت سخنران">
@@ -157,7 +159,7 @@ export function NotesPanel({ id, suggested, title }: { id: string; suggested: st
           ✕
         </button>
       </header>
-      {suggested.length > 0 && (
+      {hints && suggested.length > 0 && (
         <ul className="notes-sug">
           {suggested.map((t, k) => (
             <li key={k}>{t}</li>

@@ -1,7 +1,16 @@
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 
+const muted = () => {
+  try {
+    return localStorage.getItem('seclab-sound') === 'off'
+  } catch {
+    return false
+  }
+}
+
 const ensure = () => {
+  if (muted()) return null
   if (!ctx) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!C) return null
