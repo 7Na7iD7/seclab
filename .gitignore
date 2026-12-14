@@ -3,3 +3,16 @@ dist
 .vercel
 *.log
 .DS_Store
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+credentials.json
+secrets.json
+
+node_modules/
+dist/
+.vercel/
